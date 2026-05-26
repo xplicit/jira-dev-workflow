@@ -1,0 +1,53 @@
+{
+  "name": "@greeana/jira-dev-workflow",
+  "version": "0.1.0",
+  "description": "CLI for Jira-backed development workflows: issue search/create, commit preparation, implementation comments, and imports.",
+  "type": "module",
+  "bin": {
+    "jira-dev-workflow": "./bin/jira-dev-workflow.mjs"
+  },
+  "files": [
+    "bin",
+    "examples",
+    "src",
+    "skill",
+    "README.md",
+    "tsconfig.json"
+  ],
+  "scripts": {
+    "test": "node --import tsx --test tests/**/*.test.ts",
+    "install-workflow": "node --import tsx src/install.ts",
+    "test-connection": "node --import tsx src/test-connection.ts",
+    "find": "node --import tsx src/find-issue.ts",
+    "prepare-commit": "node --import tsx src/prepare-commit.ts",
+    "create": "node --import tsx src/create-issue.ts",
+    "comment": "node --import tsx src/add-comment.ts",
+    "attach": "node --import tsx src/attach-file.ts",
+    "use-issue": "node --import tsx src/use-issue.ts",
+    "show-current": "node --import tsx src/show-current-issue.ts",
+    "commit": "node --import tsx src/commit-with-issue.ts",
+    "import-issues": "node --import tsx src/import-issues.ts",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "jira",
+    "codex",
+    "workflow",
+    "cli",
+    "commit"
+  ],
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "tsx": "^4.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "typescript": "^6.0.3"
+  }
+}

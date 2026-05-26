@@ -1,0 +1,9 @@
+{
+  "projectKey": "JDW",
+  "defaultIssueType": "Task",
+  "issueLinkType": "Relates",
+  "commitMessageFormat": "{issueKey} {message}",
+  "searchLimit": 5,
+  "reuseClosedAsRelatedLink": true,
+  "stateFile": "state/current-issue.json"
+}

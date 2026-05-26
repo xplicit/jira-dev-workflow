@@ -1,0 +1,3 @@
+node_modules/
+.jira-dev-workflow/.env.local
+.jira-dev-workflow/state/
