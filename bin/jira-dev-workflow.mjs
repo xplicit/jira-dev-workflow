@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const packageDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const invocationCwd = process.env.INIT_CWD ? path.resolve(process.env.INIT_CWD) : process.cwd();
+const require = createRequire(import.meta.url);
+const tsxLoader = pathToFileURL(require.resolve("tsx")).href;
 const commandMap = new Map([
   ["unit", "tests"],
   ["install", "src/install.ts"],
@@ -58,7 +62,7 @@ function main() {
 
 function runCommand(commandName, commandArgs) {
   if (commandName === "unit") {
-    const result = spawnSync(process.execPath, ["--import", "tsx", "--test", "tests/**/*.test.ts", ...commandArgs], {
+    const result = spawnSync(process.execPath, ["--import", tsxLoader, "--test", "tests/**/*.test.ts", ...commandArgs], {
       cwd: packageDir,
       stdio: "inherit",
     });
@@ -73,8 +77,8 @@ function runCommand(commandName, commandArgs) {
     return;
   }
 
-  const result = spawnSync(process.execPath, ["--import", "tsx", entry, ...commandArgs], {
-    cwd: packageDir,
+  const result = spawnSync(process.execPath, ["--import", tsxLoader, path.join(packageDir, entry), ...commandArgs], {
+    cwd: invocationCwd,
     stdio: "inherit",
   });
 

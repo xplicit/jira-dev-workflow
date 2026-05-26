@@ -11,7 +11,12 @@ const localWorkflowDir = ".jira-dev-workflow";
 const localConfigFile = path.join(localWorkflowDir, "config.json");
 const localEnvFile = path.join(localWorkflowDir, ".env.local");
 const localStateDir = path.join(localWorkflowDir, "state");
-const gitignoreEntries = [".jira-dev-workflow/.env.local", ".jira-dev-workflow/state/"];
+const gitignoreEntries = [
+  ".codex/skills/jira-dev-workflow/",
+  ".jira-dev-workflow/config.json",
+  ".jira-dev-workflow/.env.local",
+  ".jira-dev-workflow/state/",
+];
 
 export type InstallOptions = {
   force: boolean;

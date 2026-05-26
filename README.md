@@ -64,6 +64,7 @@ JIRA_API_TOKEN=your_jira_api_token
 ```bash
 npm install
 npm test
+npm run test-install
 node ./bin/jira-dev-workflow.mjs help
 ```
 
@@ -88,7 +89,27 @@ npx -y @greeana/jira-dev-workflow@preview install --preview
 Generate a repo-local skill pinned to an exact published version:
 
 ```bash
-npx -y @greeana/jira-dev-workflow@0.1.0-preview.0 install --version 0.1.0-preview.0
+npx -y @greeana/jira-dev-workflow@0.1.1-preview.0 install --version 0.1.1-preview.0
+```
+
+Smoke-test the current checkout as if it were published by packing it locally and
+running the packaged `install` command against the current repo:
+
+```bash
+npm run test-install
+```
+
+Pass extra `install` flags through the smoke test:
+
+```bash
+npm run test-install -- --force --project-key JDW
+```
+
+To run the same dev-only smoke test against a different repo, change into that repo and
+invoke this checkout's script directly:
+
+```bash
+node --import tsx /absolute/path/to/jira-dev-workflow/scripts/test-install.ts
 ```
 
 This creates:
@@ -102,6 +123,8 @@ This creates:
 It also ensures `.gitignore` contains:
 
 ```text
+.codex/skills/jira-dev-workflow/
+.jira-dev-workflow/config.json
 .jira-dev-workflow/.env.local
 .jira-dev-workflow/state/
 ```
@@ -135,7 +158,7 @@ npx -y @greeana/jira-dev-workflow@preview install --preview
 Install into the current repo and pin the generated skill to an exact published version:
 
 ```bash
-npx -y @greeana/jira-dev-workflow@0.1.0-preview.0 install --version 0.1.0-preview.0
+npx -y @greeana/jira-dev-workflow@0.1.1-preview.0 install --version 0.1.1-preview.0
 ```
 
 Install into the current repo and make the generated skill call a local checkout directly:
@@ -282,10 +305,11 @@ The skill assumes the published package name is `@greeana/jira-dev-workflow`. If
 
 1. Update `version` in `package.json`.
 2. Run `npm test`.
-3. Run `npm pack --dry-run` and confirm only the intended files are included.
-4. Confirm `skill/jira-dev-workflow/SKILL.md` still points to `npx -y @greeana/jira-dev-workflow`.
-5. Publish with `npm publish --access public`.
-6. Smoke-test the published package:
+3. Run `npm run test-install` from this repo, or invoke `scripts/test-install.ts` from a scratch repo.
+4. Run `npm pack --dry-run` and confirm only the intended files are included.
+5. Confirm `skill/jira-dev-workflow/SKILL.md` still points to `npx -y @greeana/jira-dev-workflow`.
+6. Publish with `npm publish --access public`.
+7. Smoke-test the published package:
 
 ```bash
 npx -y @greeana/jira-dev-workflow help

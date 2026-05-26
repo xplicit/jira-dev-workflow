@@ -58,13 +58,14 @@ npx -y @greeana/jira-dev-workflow use --issue JDW-123
 
 5. If there are no open matches and only closed matches exist, create a new issue and pass the best closed match as `--related-issue`.
 6. If UI or preview evidence is useful, attach screenshots or add an implementation report comment.
-7. Preview the commit message with:
+7. Before previewing the commit message, inspect the actual staged diff and derive a concise human message that matches the implementation, not just the Jira issue summary or the draft returned by `prepare-commit`.
+8. Preview the commit message with:
 
 ```bash
 npx -y @greeana/jira-dev-workflow commit --issue JDW-123 -m "Short commit message" --dry-run
 ```
 
-8. After the user confirms, commit with:
+9. After the user confirms, commit with:
 
 ```bash
 npx -y @greeana/jira-dev-workflow commit -m "Short commit message"
@@ -79,15 +80,17 @@ When the user asks to prepare a Jira commit, the agent must treat `prepare-commi
 3. If `openMatches` contains candidates, present them and ask the user which issue to use, or whether to create a new one instead.
 4. If there are no reusable open matches, present the drafted new-issue summary and description and ask the user whether to create that issue.
 5. Do not create a Jira issue, do not save a current issue, do not commit, and do not post comments while still in the `prepare commit` step.
-6. After the user selects an issue or approves creating a new one, preview the final commit message with `commit --dry-run` and ask for confirmation.
-7. Only create the git commit after explicit user confirmation.
-8. Only post an implementation comment or attach files after the user explicitly asks for that, or clearly confirms a workflow that includes posting after commit.
+6. After the user selects an issue or approves creating a new one, inspect `git diff --cached --stat` and, if needed, `git diff --cached` to understand the actual change set before proposing a commit title.
+7. Treat `commitMessageDrafts` as hints only. Do not blindly reuse the Jira issue summary or the draft from `prepare-commit` when the staged diff is narrower or more specific.
+8. Preview the final commit message with `commit --dry-run` and ask for confirmation.
+9. Only create the git commit after explicit user confirmation.
+10. Only post an implementation comment or attach files after the user explicitly asks for that, or clearly confirms a workflow that includes posting after commit.
 
 The intended conversation shape is:
 - User stages changes and asks to prepare a Jira commit.
 - Agent runs `prepare-commit`, shows candidate issues or a new-issue draft, and asks the user to choose.
 - User selects an existing issue or approves creating a new one.
-- Agent shows the final commit message preview and asks for confirmation.
+- Agent inspects the staged diff, proposes a commit message that matches the actual implementation, then shows the final commit message preview and asks for confirmation.
 - User confirms.
 - Agent commits, and only then posts back to Jira if the user asked for posting.
 
@@ -97,6 +100,8 @@ The intended conversation shape is:
 - If only closed issues match, create a new issue and relate it to the best closed match.
 - Prefer `npx -y @greeana/jira-dev-workflow prepare-commit --json` for commit workflows because it includes both Jira matches and draft commit text.
 - Use `npx -y @greeana/jira-dev-workflow current` if you need to confirm the selected issue before commit.
+- Read the staged diff before proposing the final commit title.
+- Treat `commitMessageDrafts` as a starting point, not the final message.
 - For commit messages, keep the human part short because the Jira key is prefixed automatically by the workflow.
 - For implementation reports with screenshots, prefer `comment --text-file ... --inline-file ...` and place screenshot markers as standalone paragraphs inside the text:
   - `[[inline-file]]` inserts the next screenshot in order

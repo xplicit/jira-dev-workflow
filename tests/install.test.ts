@@ -1,8 +1,10 @@
+import { spawnSync } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
   installWorkflowRepo,
@@ -12,13 +14,27 @@ import {
   resolvePackageSpecifier,
 } from "../src/install";
 
+const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const binPath = path.join(packageDir, "bin", "jira-dev-workflow.mjs");
+
 test("mergeGitignore appends workflow-local ignore entries without duplication", () => {
   const merged = mergeGitignore(["node_modules/", ".jira-dev-workflow/.env.local"].join("\n"));
 
-  assert.deepEqual(merged.addedEntries, [".jira-dev-workflow/state/"]);
+  assert.deepEqual(merged.addedEntries, [
+    ".codex/skills/jira-dev-workflow/",
+    ".jira-dev-workflow/config.json",
+    ".jira-dev-workflow/state/",
+  ]);
   assert.equal(
     merged.content,
-    ["node_modules/", ".jira-dev-workflow/.env.local", ".jira-dev-workflow/state/", ""].join("\n"),
+    [
+      "node_modules/",
+      ".jira-dev-workflow/.env.local",
+      ".codex/skills/jira-dev-workflow/",
+      ".jira-dev-workflow/config.json",
+      ".jira-dev-workflow/state/",
+      "",
+    ].join("\n"),
   );
 });
 
@@ -67,6 +83,8 @@ test("installWorkflowRepo scaffolds the current repo layout", async () => {
   assert.match(config, /"projectKey": "JDW"/);
   assert.match(envFile, /JIRA_BASE_URL=/);
   assert.match(skillFile, /@greeana\/jira-dev-workflow/);
+  assert.match(gitignore, /\.codex\/skills\/jira-dev-workflow\//);
+  assert.match(gitignore, /\.jira-dev-workflow\/config\.json/);
   assert.match(gitignore, /\.jira-dev-workflow\/\.env\.local/);
   assert.match(gitignore, /\.jira-dev-workflow\/state\//);
 });
@@ -99,4 +117,20 @@ test("installWorkflowRepo can scaffold a local-source skill", async () => {
 
   const skillFile = await fs.readFile(path.join(tempDir, ".codex", "skills", "jira-dev-workflow", "SKILL.md"), "utf8");
   assert.match(skillFile, /node '.+\/bin\/jira-dev-workflow\.mjs' test/);
+});
+
+test("bin install uses INIT_CWD so npx-style installs scaffold the caller repo", async () => {
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "jira-dev-workflow-bin-"));
+  const runnerDir = await fs.mkdtemp(path.join(os.tmpdir(), "jira-dev-workflow-runner-"));
+  const result = spawnSync(process.execPath, [binPath, "install"], {
+    cwd: runnerDir,
+    encoding: "utf8",
+    env: { ...process.env, INIT_CWD: tempDir },
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  await assert.doesNotReject(() => fs.readFile(path.join(tempDir, ".gitignore"), "utf8"));
+  await assert.doesNotReject(() => fs.readFile(path.join(tempDir, ".jira-dev-workflow", "config.json"), "utf8"));
+  await assert.doesNotReject(() => fs.readFile(path.join(tempDir, ".codex", "skills", "jira-dev-workflow", "SKILL.md"), "utf8"));
+  await assert.rejects(() => fs.readFile(path.join(runnerDir, ".gitignore"), "utf8"));
 });

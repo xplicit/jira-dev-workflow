@@ -1,3 +1,13 @@
 node_modules/
+.DS_Store
+
+.idea/
+.npm-cache/
+.npm-pack-preview/
+tmp/
+*.tgz
+
+.codex/skills/jira-dev-workflow/
+.jira-dev-workflow/config.json
 .jira-dev-workflow/.env.local
 .jira-dev-workflow/state/
